@@ -1,0 +1,10 @@
+# The smallest useful mod: see docs/making-a-mod.md
+Name=Hello mod
+Version=1.0
+Author=You
+About=Says what you pick up. Type "Mod Hello" in the console.
+Main=HelloMod.HelloMain
+Everyone=no
+
+# Replace=<the game's function> -> <this mod's function>
+Replace=VisceraGame.VCDebris.GrabHoldable -> HelloMod.HelloDebris.GrabHoldable

@@ -1,0 +1,7 @@
+# A new weapon in three small classes: see docs/adding-a-weapon.md
+# There is no Replace line: a new weapon doesn't change anything of the game's.
+Name=Example weapon
+Version=1.0
+Author=You
+About=A welder with three times the reach and its own sounds. Type "Mod ExampleWeapon" in the console.
+Main=ExampleWeapon.EWMain

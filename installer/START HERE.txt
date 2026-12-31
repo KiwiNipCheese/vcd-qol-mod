@@ -1,0 +1,47 @@
+VISCERA CLEANUP DETAIL - QoL MOD WITH THE MOD LOADER  1.4.0 BETA
+================================================================
+
+The QoL mod plus a mod loader: install this once, and after that mods are folders you drag into the game.
+This is a beta: expect rough edges. Your saves are backed up when you install.
+
+
+INSTALL (ONCE)
+--------------
+1. Close the game.
+2. Unzip the whole folder anywhere (don't run it from inside the zip).
+3. Double-click install.bat and wait for the green "Done" line.
+
+It finds the game through Steam. If it can't, open a command prompt in this folder and give it the game folder:
+    install.bat "D:\SteamLibrary\steamapps\common\Viscera"
+
+You can install over the plain game or over an earlier version of the QoL mod. Your QoL settings are kept.
+Playing online: everyone needs this same build and the same mods. Co-op with mods hasn't been tested yet.
+
+
+ADDING A MOD
+------------
+Drag the mod's .zip into the Mods folder in the game's main folder, and start the game:
+    ...\steamapps\common\Viscera\Mods
+
+The installer makes that folder. (It isn't UDKGame\Content\Mods: that one is the game's own.)
+
+The loader unzips it and restarts the game once. The .zip ends up in Mods\Unpacked zips. A newer version of a mod goes in
+the same way and replaces the old one. An unzipped folder works too; .rar and .7z files have to be unpacked by you.
+Options > QoL lists your mods at the top, with a switch for each. To remove a mod, delete its folder.
+Mods can run any code on your PC: only install ones you trust.
+
+
+UNINSTALL
+---------
+Close the game and double-click uninstall.bat. You get the plain game back, and your QoL settings are reset.
+Folders you put in Mods stay there, but do nothing without the loader.
+To go back to the normal QoL mod, uninstall this first, then install that one.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+- The game crashes while starting: start it again. Mods are off for that one start, and a note says so.
+- A mod isn't there: look in Mods\loader.log, which says what was loaded and why not.
+- The installer says the game doesn't match: the game was updated, or its files were changed. Nothing was installed.
+
+README.txt has everything about the QoL mod itself.

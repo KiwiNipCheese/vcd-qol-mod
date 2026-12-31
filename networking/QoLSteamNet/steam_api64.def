@@ -1,0 +1,9 @@
+LIBRARY steam_api64
+EXPORTS
+    SteamAPI_RegisterCallback
+    SteamAPI_UnregisterCallback
+    SteamGameServerNetworking
+    SteamNetworking
+    QoLNet_Peer
+    QoLNet_Connect
+    QoLNet_Mode

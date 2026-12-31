@@ -1,0 +1,16 @@
+# build results
+Built/
+build/
+*.dll
+*.exe
+*.obj
+*.lib
+*.exp
+*.pdb
+*.log
+*.bak
+*.zip
+
+# compiled packages: the game's own code and content never belong in here (downloads go in Releases)
+*.u
+*.upk

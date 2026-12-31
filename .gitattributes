@@ -1,0 +1,7 @@
+* text=auto
+# Windows scripts and notes keep Windows line endings, also in GitHub's own zip
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.txt text eol=crlf
+*.ini text eol=crlf
+*.ogg binary

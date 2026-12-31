@@ -1,0 +1,9 @@
+# The game's cut lightning gun, usable. Needs the QoL mod with the mod loader.
+Name=Lightning gun
+Version=0.2
+About=Pick up a level's lightning gun and use it: it melts items faster than the welder and burns away what's left of them.
+Main=VCDLightningGun.LGMain
+
+# Replace=<the game's function> -> <this mod's function>
+Replace=VisceraGame.VCDebris.GrabHoldable -> VCDLightningGun.LGDebris.GrabHoldable
+Replace=VisceraGame.VCPawn.SaveHeldWeapons -> VCDLightningGun.LGPawn.SaveHeldWeapons
