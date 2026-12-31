@@ -1,4 +1,4 @@
-VISCERA CLEANUP DETAIL - QoL MOD  v1.4.0 BETA  (2026-12-28)
+VISCERA CLEANUP DETAIL - QoL MOD  v1.4.0 BETA  (2026-12-31)
 ===========================================================
 
 BETA: new and not much played yet, least of all online. If you just want it to work, use 1.3.1.

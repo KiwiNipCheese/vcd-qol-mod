@@ -6,7 +6,7 @@ Out of the box the game still plays like the original. Anything that changes gam
 
 ## Download
 
-Get it from [Nexus Mods](https://www.nexusmods.com/visceracleanupdetail/mods/6). Don't take the "Source code" files from GitHub: they don't contain the finished mod.
+Get the zip from the [releases page](../../releases) or from [Nexus Mods](https://www.nexusmods.com/visceracleanupdetail/mods/6). Don't take the "Source code" files: they don't contain the finished mod.
 
 The mod loader is new in version 1.4.0, which is a **beta**. Earlier versions don't have it.
 
