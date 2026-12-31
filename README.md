@@ -52,7 +52,7 @@ Examples to copy from:
 
 - [HelloMod](examples/HelloMod): the smallest useful one.
 - [ExampleWeapon](examples/ExampleWeapon): a new weapon with its own sounds.
-- [LightningGun](examples/LightningGun): a bigger one, the game's unused lightning gun made usable (code only).
+- [LightningGun](examples/LightningGun): a bigger one, the game's unused lightning gun made usable. The code is here, and the finished mod is on the [releases page](../../releases).
 
 ## Something doesn't work?
 

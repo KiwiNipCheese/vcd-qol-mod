@@ -243,7 +243,7 @@ simulated function PostBeginPlay()
 	UseOwnSounds();
 }
 
-/** The gun's own firing sounds; without the package the welder's stay. */
+/** The gun's own firing sounds (their own package); without the package the welder's stay. */
 simulated function UseOwnSounds()
 {
 	local SoundCue C;

@@ -3,7 +3,8 @@
 The game has a lightning gun lying around in Cryogenesis that was never usable. This mod makes it a tool: it melts things faster than the laser
 welder, and burns away what's left of them.
 
-Only the code is here. The models, animations, effects and sounds come with the finished mod, so this folder shows how it's done but won't play by itself.
+Only the code is here, to show how it's done. The models, animations, effects and sounds come with the finished mod: get `VCDLightningGun_0.2.zip` from the
+[releases page](https://github.com/KiwiNipCheese/vcd-qol-mod/releases) and drop it into `Viscera\Mods`.
 
 | | |
 |---|---|
