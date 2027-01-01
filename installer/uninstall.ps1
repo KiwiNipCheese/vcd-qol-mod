@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 function Test-GameDir([string]$d) {
-	return $d -and (Test-Path (Join-Path $d 'UDKGame\Script\VisceraGame.u'))
+	return $d -and (Test-Path "$d\UDKGame\Script\VisceraGame.u")		# not Join-Path: that stops on a drive that isn't there
 }
 
 # Config folders the game may read. Normally UDKGame\Config in the game folder, but in "installed mode" (e.g. a
@@ -47,11 +47,11 @@ if (-not $GameDir) {
 	try {
 		$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction Stop).SteamPath
 		$libs = @($steam)
-		$vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+		$vdf = "$steam\steamapps\libraryfolders.vdf"
 		if (Test-Path $vdf) {
-			foreach ($m in [regex]::Matches((Get-Content $vdf -Raw), '"path"\s+"([^"]+)"')) { $libs += $m.Groups[1].Value -replace '\\\\', '\' }
+			foreach ($m in [regex]::Matches((Get-Content $vdf -Raw -Encoding UTF8), '"path"\s+"([^"]+)"')) { $libs += $m.Groups[1].Value -replace '\\\\', '\' }
 		}
-		foreach ($l in $libs) { $c = Join-Path $l 'steamapps\common\Viscera'; if (Test-GameDir $c) { $GameDir = $c; break } }
+		foreach ($l in $libs) { $c = "$($l.TrimEnd('\'))\steamapps\common\Viscera"; if (Test-GameDir $c) { $GameDir = $c; break } }
 	} catch {}
 }
 if (-not $GameDir) {

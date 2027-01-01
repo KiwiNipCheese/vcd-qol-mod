@@ -22,6 +22,8 @@ WHAT'S NEW IN 1.4.0 BETA
   rate jumps around, you kept dropping to walking speed. (Thanks to the player who tracked it down.)
 - Loading a save no longer gives you a second one of the tool you were holding. This was a bug in the original game: with
   a welder, broom or shovel in your hands, some saves brought it back twice.
+- The installer no longer stops when Steam's library list has a drive that isn't connected, and it finds libraries in
+  folders with accented letters.
 - Everyone in a session needs 1.4.0 beta, and the same mods.
 
 WHAT'S NEW IN 1.3.1

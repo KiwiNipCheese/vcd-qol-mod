@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 function Test-GameDir([string]$d) {
-	return $d -and (Test-Path (Join-Path $d 'UDKGame\Script\VisceraGame.u'))
+	return $d -and (Test-Path "$d\UDKGame\Script\VisceraGame.u")		# not Join-Path: that stops on a drive that isn't there
 }
 
 function Find-GameDir {
@@ -26,15 +26,15 @@ function Find-GameDir {
 	$libs = @()
 	if ($steam) {
 		$libs += $steam
-		$vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
+		$vdf = "$steam\steamapps\libraryfolders.vdf"
 		if (Test-Path $vdf) {
-			foreach ($m in [regex]::Matches((Get-Content $vdf -Raw), '"path"\s+"([^"]+)"')) {
+			foreach ($m in [regex]::Matches((Get-Content $vdf -Raw -Encoding UTF8), '"path"\s+"([^"]+)"')) {
 				$libs += $m.Groups[1].Value -replace '\\\\', '\'
 			}
 		}
 	}
 	foreach ($l in $libs) {
-		$c = Join-Path $l 'steamapps\common\Viscera'
+		$c = "$($l.TrimEnd('\'))\steamapps\common\Viscera"
 		if (Test-GameDir $c) { return $c }
 	}
 	return $null

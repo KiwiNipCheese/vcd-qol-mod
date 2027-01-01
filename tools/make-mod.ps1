@@ -17,8 +17,8 @@ function Find-Game {
 	$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
 	if (-not $steam) { return }
 	$libs = @($steam)
-	$vdf = Join-Path $steam 'steamapps\libraryfolders.vdf'
-	if (Test-Path $vdf) { foreach ($m in [regex]::Matches((Get-Content $vdf -Raw), '"path"\s+"([^"]+)"')) { $libs += $m.Groups[1].Value -replace '\\\\', '\' } }
+	$vdf = "$steam\steamapps\libraryfolders.vdf"
+	if (Test-Path $vdf) { foreach ($m in [regex]::Matches((Get-Content $vdf -Raw -Encoding UTF8), '"path"\s+"([^"]+)"')) { $libs += $m.Groups[1].Value -replace '\\\\', '\' } }
 	foreach ($l in $libs) { if (Test-Path "$l\steamapps\common\Viscera\UDKGame\Script\VisceraGame.u") { return "$l\steamapps\common\Viscera" } }
 }
 
