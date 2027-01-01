@@ -4,7 +4,8 @@
 //
 // A mod that can't put all of its functions in place isn't loaded at all; the reason shows on the QoL page.
 // Safe start: if the game crashed while loading mods last time, this start leaves them all off and says so.
-// A mod dropped in as a .zip is unzipped first, and the game then restarts itself once: it only looks for files when it starts.
+// A mod dropped in as a .zip is unzipped before the game starts (earlyzip.h). Without modern networking it happens here, and the game
+// then restarts itself once: it only looks for files when it starts.
 // Turned off by a player: VCQoLConfig.ModsOff (the switches on the QoL page), read when the game starts.
 // ==========================================================================================
 class VCQoLMods extends Object

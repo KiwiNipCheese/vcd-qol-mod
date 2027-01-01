@@ -402,5 +402,5 @@ if ($configDirs.Count -gt 1) {
 }
 
 Write-Host ''
-Write-Host 'Done: VCD QoL mod 1.4.0 beta with the mod loader installed. Every player in a session needs this same version.' -ForegroundColor Green
+Write-Host 'Done: VCD QoL mod 1.4.1 beta with the mod loader installed. Every player in a session needs this same version.' -ForegroundColor Green
 exit 0

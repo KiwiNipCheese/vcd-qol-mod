@@ -1,4 +1,4 @@
-VISCERA CLEANUP DETAIL - QoL MOD  v1.4.0 BETA  (2026-12-31)
+VISCERA CLEANUP DETAIL - QoL MOD  v1.4.1 BETA  (2026-12-31)
 ===========================================================
 
 BETA: new and not much played yet, least of all online. If you just want it to work, use 1.3.1.
@@ -10,6 +10,16 @@ small conveniences. It's a big thank-you to RuneStorm for a game I can't stop co
 Out of the box the game still plays exactly like the original. Anything that changes gameplay is
 included as an option switched off so you can turn on what you like.
 
+
+WHAT'S NEW IN 1.4.1 BETA
+------------------------
+- Mods in .zip files no longer make the game restart: put the .zip in the Mods folder, start the game, and it's there.
+  (Without modern networking installed, the game still restarts itself once.)
+- Drag a mod's .zip onto the game's window to add it. On the main menu it offers to restart; in a level it waits until you
+  do. Works in windowed and borderless mode.
+- Options > QoL has a button that opens the Mods folder.
+- Messages in the corner now go away when the Steam Workshop is switched off.
+- Everyone in a session needs 1.4.1 beta, and the same mods.
 
 WHAT'S NEW IN 1.4.0 BETA
 ------------------------
@@ -24,7 +34,7 @@ WHAT'S NEW IN 1.4.0 BETA
   a welder, broom or shovel in your hands, some saves brought it back twice.
 - The installer no longer stops when Steam's library list has a drive that isn't connected, and it finds libraries in
   folders with accented letters.
-- Everyone in a session needs 1.4.0 beta, and the same mods.
+- Everyone in a session needs 1.4.0 beta.
 
 WHAT'S NEW IN 1.3.1
 -------------------

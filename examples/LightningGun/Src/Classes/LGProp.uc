@@ -1,4 +1,4 @@
-// What other players see: the welder with the lightning gun's blue effects.
+// What other players see: the lightning gun's own model (LGHeldModel) on the welder's prop, with blue effects.
 class LGProp extends VCWeapProp_WeldingLaser_Content;
 
 simulated function AttachTo( RSPawn OwnerPawn )
@@ -21,6 +21,7 @@ simulated function AttachTo( RSPawn OwnerPawn )
 		for( i = 0; i < MuzzleFlashPSC.Length; i++ )
 			if( MuzzleFlashPSC[i] != None )
 				MuzzleFlashPSC[i].SetTemplate( PS );
+	class'LGHeldModel'.static.Fit( self );
 }
 
 simulated function AttachBeamLight()

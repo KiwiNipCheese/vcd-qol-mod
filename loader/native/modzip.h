@@ -387,6 +387,33 @@ inline std::string PackageOf(const Bytes &txt)
 
 struct Result { std::vector<std::string> Mods; std::string Problem; };
 
+// The folder names the mods in a zip will get, or why it isn't one. Reads only.
+inline Result Peek(const std::string &path)
+{
+	Result r;
+	Bytes z;
+	std::vector<Entry> list;
+	if (!Load(path, z))
+		r.Problem = "The zip can't be opened: is another program using it?";
+	else if ((r.Problem = List(z, list)).empty())
+	{
+		for (const Entry &x : list)
+		{
+			size_t s = x.Name.rfind('/');
+			if (_stricmp(x.Name.c_str() + (s == std::string::npos ? 0 : s + 1), "mod.txt"))
+				continue;
+			Bytes d;
+			std::string id = Read(z, x, d) ? PackageOf(d) : "";
+			if (id.empty() && s != std::string::npos)
+				id = Parts(x.Name.substr(0, s)).back();
+			r.Mods.push_back(id);			// "" = it will be called after the zip
+		}
+		if (r.Mods.empty())
+			r.Problem = "There is no mod.txt in it, so it isn't a mod for this loader.";
+	}
+	return r;
+}
+
 // Unpacks the mods in Mods\file. The zip itself ends up in Mods\Unpacked zips, or stays where it is if there's a problem.
 inline Result Unpack(const std::string &mods, const std::string &file)
 {

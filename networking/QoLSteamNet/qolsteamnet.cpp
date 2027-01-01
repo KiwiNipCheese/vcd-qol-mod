@@ -22,6 +22,7 @@
 // writes it): "modern" (default), "relay" (the original networking, but the engine's AllowP2PPacketRelay(false) is
 // answered with true: what the UDK.exe relay patch does, without patching the exe) and "old" (everything passed
 // straight to the original library). QoLSteamNet.off still means "old". QoLNet_Mode tells the stats helper which.
+// 1.4.1: unzips mods in the Mods folder before the game starts (earlyzip.h).
 // 1.2.1: the connecting panel's attempt starts over when the player rejoins the same host (it showed "connected"
 // from the last visit): reset when that session closes, or when sending to it again after 10 s of silence.
 //
@@ -34,6 +35,7 @@
 #include <stddef.h>
 #include <stdarg.h>
 #include "forwards.h"
+#include "earlyzip.h"
 
 typedef int32_t HSteamPipe;
 typedef int32_t HSteamUser;
@@ -291,7 +293,7 @@ static bool Init()
 #undef GET
 	ok = o_SteamNetworking && o_SteamGameServerNetworking && o_SteamClient && o_RegisterCallback && o_UnregisterCallback
 		&& o_GetHSteamUser && o_GetHSteamPipe && o_GS_GetHSteamUser && o_GS_GetHSteamPipe;
-	Log("QoLSteamNet 1.3.0: %s; mode: %s", ok ? "original steam_api64 loaded" : "FATAL: missing exports in steam_api64_o.dll",
+	Log("QoLSteamNet 1.4.1: %s; mode: %s", ok ? "original steam_api64 loaded" : "FATAL: missing exports in steam_api64_o.dll",
 		g_mode == 0 ? "modern Steam networking" : g_mode == 1 ? "original networking with Steam's relay allowed"
 		: "original networking, passed through unchanged");
 	return ok;
@@ -851,6 +853,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID)
 		wchar_t *slash = wcsrchr(g_dir, L'\\');
 		if (slash)
 			*slash = 0;
+		UnzipModsEarly();
 	}
 	return TRUE;
 }

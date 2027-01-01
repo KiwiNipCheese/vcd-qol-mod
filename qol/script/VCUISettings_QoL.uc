@@ -248,6 +248,7 @@ function bool TransferOptionValue( bool bToSetting, name ID, out RSUISettingInfo
 function QoLAddMods()
 {
 	local RSUISettingInfo_Check C;
+	local RSUISettingInfo_MenuButton B;
 	local CategoryKeyStruct Cat;
 	local int i;
 	local string S;
@@ -277,13 +278,18 @@ function QoLAddMods()
 		C.Description = S @ "Applies when the game restarts.";
 		UISettings.AddItem( C );
 	}
-	if( i > 0 )
-	{
-		Cat.Tag = 'QoLMods';
-		Cat.DisplayName = "Mods";
-		Cat.MenuIDs.AddItem( 'Options_QoL' );
-		UICategories.InsertItem( 0, Cat );
-	}
+	B = new(self) class'RSUISettingInfo_MenuButton';		// VCUI_QoLSettingsPanel handles the click
+	B.ID = 'QoLOpenMods';
+	B.MenuIDs.AddItem( 'Options_QoL' );
+	B.Category = 'QoLMods';
+	B.Weight = 6000;
+	B.DisplayName = "Mods folder";
+	B.Description = "Opens the folder your mods are in. To add a mod, put its .zip there, or drag the .zip onto the game's window.";
+	UISettings.AddItem( B );
+	Cat.Tag = 'QoLMods';
+	Cat.DisplayName = "Mods";
+	Cat.MenuIDs.AddItem( 'Options_QoL' );
+	UICategories.InsertItem( 0, Cat );
 }
 
 function GetOptionsForUI( name MenuID, name Category, out array<RSUISettingInfo> out_OptionList )
@@ -302,6 +308,12 @@ function bool QoLTransferMod( bool bToSetting, name ID, out RSUISettingInfo inou
 {
 	local int i;
 
+	if( ID == 'QoLOpenMods' )
+	{
+		if( bToSetting )
+			inout_Setting.SetStringValue( "Open" );
+		return true;
+	}
 	for( i = 0; i < class'VCQoLMods'.default.Mods.Length; i++ )
 		if( ID == name("QoLMod_" $ i) )
 		{

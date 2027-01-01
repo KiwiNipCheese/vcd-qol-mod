@@ -1,6 +1,6 @@
 # The game's cut lightning gun, usable. Needs the QoL mod with the mod loader.
 Name=Lightning gun
-Version=0.2
+Version=0.3
 About=Pick up a level's lightning gun and use it: it melts items faster than the welder and burns away what's left of them.
 Main=VCDLightningGun.LGMain
 

@@ -7,7 +7,9 @@
 **A `.zip` stays where it is and shows as "not working".** The reason is next to it: usually a download that didn't finish, or a file that isn't a mod for this loader. `.rar` and `.7z`
 files have to be unpacked by you.
 
-**The game restarts by itself.** That's normal once after dropping in a new `.zip`: the game only looks for files when it starts.
+**The game restarts by itself.** That's normal once after adding a new `.zip`, if modern networking isn't installed or you have version 1.4.0. The game only looks for files when it starts.
+
+**Dragging a `.zip` onto the game does nothing.** It doesn't work in full screen: use windowed or borderless mode, or put the file in `Viscera\Mods` yourself. It also doesn't work if the game runs as administrator.
 
 **"It's there twice".** The same mod is in two folders. Delete one.
 

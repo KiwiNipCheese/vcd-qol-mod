@@ -1,5 +1,6 @@
 // QoLRouter: sends calls to a game script function to a mod's function instead, and finds the installed mods (mod.txt files).
 #include <windows.h>
+#include <shellapi.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdarg.h>
@@ -8,38 +9,13 @@
 #include <algorithm>
 #include <share.h>
 #include "modzip.h"
+#include "modsdir.h"
 
 typedef uint8_t u8;
 struct Arr { u8 *Data; int Num, Max; };
 
 static FILE *s_log;
 
-// The mods folder: Mods in the game's main folder, or -ModsFolder=... on the command line (for testing).
-static std::string ModsDir()
-{
-	static std::string dir;
-	if (dir.empty())
-	{
-		const char *cl = GetCommandLineA(), *key = "-ModsFolder=";
-		if (const char *p = strstr(cl, key))
-		{
-			p += strlen(key);
-			char end = *p == '"' ? *p++ : ' ';
-			while (*p && *p != end)
-				dir += *p++;
-		}
-		else
-		{
-			char b[MAX_PATH] = {};
-			GetModuleFileNameA(NULL, b, MAX_PATH - 1);
-			dir = b;
-			for (int i = 0; i < 3; i++)			// Binaries\Win64\UDK.exe
-				dir.resize(dir.rfind('\\') == std::string::npos ? 0 : dir.rfind('\\'));
-			dir += "\\Mods";
-		}
-	}
-	return dir;
-}
 static Arr *G_Obj, *G_Name;
 
 static thread_local bool s_probing;		// a bad read in Rd is expected, not a crash
@@ -705,6 +681,170 @@ extern "C" __declspec(dllexport) int QoLModScan()
 	for (Mod &m : s_mods)
 		Log("found %s: %s %s, changes %d function(s)", m.Id.c_str(), m.Name.c_str(), m.Version.c_str(), (int)m.Replace.size());
 	return (int)s_mods.size();
+}
+
+// ---- mods dragged onto the game's window
+// Windows hands the files to the window's message function, which runs on the game's own thread between two frames. The script
+// asks once per frame what came of it (QoLDropped), and shows it.
+static HWND s_window;
+static WNDPROC s_windowProc;
+static std::string s_dropText;						// what to tell the player, a line per file
+static int s_dropKind;								// 0 nothing, 1 only problems, 2 something was added: restart to use it
+
+static std::string Plain(const wchar_t *w)			// letters the loader's file functions can't use become _
+{
+	std::string s;
+	for (; *w; w++)
+		s += *w < 32 || *w > 126 ? '_' : (char)*w;
+	return s;
+}
+
+static void DropFile(const wchar_t *from)
+{
+	const wchar_t *slash = wcsrchr(from, L'\\');
+	std::string name = Plain(slash ? slash + 1 : from), why, added;
+	const std::string dir = ModsDir(), to = dir + "\\" + name;
+	DWORD a = GetFileAttributesW(from);
+	wchar_t wide[1024] = {};
+	MultiByteToWideChar(CP_ACP, 0, to.c_str(), -1, wide, 1023);
+	if (a == INVALID_FILE_ATTRIBUTES)
+		why = "It can't be read.";
+	else if (a & FILE_ATTRIBUTE_DIRECTORY)
+		why = "That's a folder. Drop the mod's .zip here, or put the folder in Mods yourself.";
+	else if (EndsWith(name, ".rar") || EndsWith(name, ".7z"))
+		why = "The loader can only open .zip files. Unpack this one yourself.";
+	else if (!EndsWith(name, ".zip"))
+		why = "That isn't a .zip.";
+	else if (to.size() > 240)
+		why = "Its name is too long.";
+	else if (modzip::Exists(to))
+		why = "A zip with that name is already waiting in the Mods folder. Restart the game to use it.";
+	else
+	{
+		CreateDirectoryA(dir.c_str(), NULL);
+		if (!CopyFileW(from, wide, TRUE))
+			why = "It can't be copied to the Mods folder. Is the disk full?";
+		else
+		{
+			SetFileAttributesA(to.c_str(), FILE_ATTRIBUTE_NORMAL);
+			modzip::Result p = modzip::Peek(to);
+			why = p.Problem;
+			bool had = false;
+			for (const std::string &id : p.Mods)
+			{
+				had |= modzip::Exists(dir + "\\" + (id.empty() ? name.substr(0, name.size() - 4) : id));
+				added += (added.empty() ? "" : ", ") + Trim(id.empty() ? name.substr(0, name.size() - 4) : id);
+			}
+			// A new mod is unpacked now, so one restart is enough. A newer version of one that may be running waits for the next start.
+			if (why.empty() && !had)
+				why = modzip::Unpack(dir, name).Problem;
+			if (!why.empty())
+				DeleteFileA(to.c_str());			// our copy; the player's own file stays where it was
+			else
+				added += had ? " (new version)" : "";
+		}
+	}
+	Log("dropped %s: %s", name.c_str(), why.empty() ? added.c_str() : why.c_str());
+	s_dropText += (s_dropText.empty() ? "" : "\n") + (why.empty() ? "Added: " + added : name.substr(0, 60) + ": " + why);
+	s_dropKind = why.empty() ? 2 : s_dropKind ? s_dropKind : 1;
+}
+
+static LRESULT CALLBACK OnWindow(HWND w, UINT msg, WPARAM wp, LPARAM lp)
+{
+	if (msg == WM_DROPFILES)
+	{
+		HDROP d = (HDROP)wp;
+		OpenLog();
+		for (UINT i = 0, n = DragQueryFileW(d, 0xFFFFFFFF, NULL, 0); i < n && i < 10; i++)
+		{
+			wchar_t f[1024] = {};
+			if (DragQueryFileW(d, i, f, 1023))
+				DropFile(f);
+		}
+		DragFinish(d);
+		SetForegroundWindow(w);
+		return 0;
+	}
+	WNDPROC was = s_windowProc;
+	if (msg == WM_NCDESTROY)						// the window goes: give it its own function back
+	{
+		if (IsWindowUnicode(w))
+			SetWindowLongPtrW(w, GWLP_WNDPROC, (LONG_PTR)was);
+		else
+			SetWindowLongPtrA(w, GWLP_WNDPROC, (LONG_PTR)was);
+		s_window = NULL;
+	}
+	return IsWindowUnicode(w) ? CallWindowProcW(was, w, msg, wp, lp) : CallWindowProcA(was, w, msg, wp, lp);
+}
+
+static BOOL CALLBACK FindGameWindow(HWND w, LPARAM out)
+{
+	DWORD pid = 0;
+	RECT r = {};
+	GetWindowThreadProcessId(w, &pid);
+	if (pid != GetCurrentProcessId() || !IsWindowVisible(w) || GetWindow(w, GW_OWNER) || !GetClientRect(w, &r) || r.right < 300 || r.bottom < 200)
+		return TRUE;
+	char c[64] = {};
+	GetClassNameA(w, c, 63);
+	if (!strcmp(c, "ConsoleWindowClass"))
+		return TRUE;
+	*(HWND *)out = w;
+	return FALSE;
+}
+
+// Call once per frame. 0 = nothing was dropped; 1 = only things that can't be used; 2 = a mod was added. The text stays for QoLDropText.
+extern "C" __declspec(dllexport) int QoLDropped()
+{
+	if (!s_window || !IsWindow(s_window))			// the first time, or the game made itself a new window
+	{
+		static DWORD next;
+		if (GetTickCount() < next)
+			return 0;
+		next = GetTickCount() + 1000;
+		HWND w = NULL;
+		EnumWindows(FindGameWindow, (LPARAM)&w);
+		if (w && GetWindowThreadProcessId(w, NULL) == GetCurrentThreadId())
+		{
+			// The engine lets go of this DLL while the window is still open when the game closes: stay, or the window calls into nothing.
+			HMODULE self;
+			GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)&OnWindow, &self);
+			s_window = w;
+			s_windowProc = (WNDPROC)(IsWindowUnicode(w) ? SetWindowLongPtrW(w, GWLP_WNDPROC, (LONG_PTR)OnWindow) : SetWindowLongPtrA(w, GWLP_WNDPROC, (LONG_PTR)OnWindow));
+			DragAcceptFiles(w, TRUE);
+			OpenLog();
+			Log("mods can be dropped on the game's window");
+		}
+	}
+	int k = s_dropKind;
+	s_dropKind = 0;
+	return k;
+}
+
+// Letters 4*Part to 4*Part+3 of what was dropped, 0 at the end. Part -1: the player has been told, forget it.
+extern "C" __declspec(dllexport) int QoLDropText(int Part)
+{
+	if (Part < 0)
+	{
+		s_dropText.clear();
+		return 0;
+	}
+	unsigned r = 0;
+	for (int k = 3; k >= 0; k--)
+	{
+		size_t i = 4 * (size_t)Part + k;
+		r = r << 8 | (i < s_dropText.size() ? (u8)s_dropText[i] : 0);
+	}
+	return (int)r;
+}
+
+// Opens the Mods folder in Explorer. 1 = done.
+extern "C" __declspec(dllexport) int QoLOpenMods()
+{
+	char full[1024] = {};
+	CreateDirectoryA(ModsDir().c_str(), NULL);
+	if (!GetFullPathNameA(ModsDir().c_str(), 1023, full, NULL) || !(GetFileAttributesA(full) & FILE_ATTRIBUTE_DIRECTORY) || !modzip::Exists(full))
+		return 0;
+	return (INT_PTR)ShellExecuteA(NULL, "explore", full, NULL, NULL, SW_SHOWNORMAL) > 32;
 }
 
 // What: 0 = how many functions it changes, 1 = do all players need it.

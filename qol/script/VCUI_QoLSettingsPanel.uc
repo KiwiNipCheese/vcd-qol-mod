@@ -41,6 +41,19 @@ function SettingValueChanged(RSUISettingInfo Setting)
 		"Networking changes when the game restarts.\nEveryone you play with needs the same setting.\n\nRestart the game now?" );
 }
 
+/** The game's own version opens a menu; this button opens a folder. */
+function bool ClickButtonWidget( RSWidget Widget, name Key )
+{
+	local QoLRouter R;
+
+	if( Widget.ID != 'QoLOpenMods' )
+		return super.ClickButtonWidget( Widget, Key );
+	R = new class'QoLRouter';
+	if( R.QoLOpenMods() != 1 )
+		class'VCUI_ConfirmDialog'.static.OpenDialog( self, QoLNetDialogDone, 'QoLNoFolder', "The Mods folder couldn't be opened.\nIt's called Mods, in the game's main folder." );
+	return true;
+}
+
 function QoLNetDialogDone( RSWidget Widget, name ResultID, name QueryID )
 {
 	local QoLNetStats Net;

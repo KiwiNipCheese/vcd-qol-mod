@@ -18,13 +18,20 @@ Mods have a folder of their own, `Viscera\Mods`, apart from the game's `UDKGame\
 
 ## Zips
 
-Before reading the `mod.txt` files, the DLL unpacks every `.zip` in the Mods folder ([`modzip.h`](../loader/native/modzip.h)):
+Every `.zip` in the Mods folder gets unpacked ([`modzip.h`](../loader/native/modzip.h)):
 
 1. The whole zip is unpacked and checked in a folder next to `Mods`, not in it. Names with `..`, drives, or anything else that could lead out of the mod's folder are refused.
 2. The zip moves to `Mods\Unpacked zips`. This comes before anything else changes, so a zip can never be unpacked again at every start.
 3. The mod's folder moves into place. An earlier version makes room for it, and comes back if that fails.
 
-The engine makes its list of packages when it starts, before any script runs, so it doesn't know the new files yet. The game therefore starts itself again, once.
+The engine makes its list of packages when it starts, before any script runs, and files that come later aren't on it. So this has to happen first. `UDK.exe` imports
+`steam_api64.dll`, and Windows loads that before any of the game's own code runs. Modern networking puts our stand-in there, and it unpacks the mods right then
+([`earlyzip.h`](../networking/QoLSteamNet/earlyzip.h)).
+
+Without the stand-in, the loader's DLL unpacks them before reading the `mod.txt` files, and the game starts itself again, once.
+
+A `.zip` dropped on the game's window (`WM_DROPFILES`, in [`qolrouter.cpp`](../loader/native/qolrouter.cpp)) is unpacked at once, unless an earlier version of that mod is there: that one may be in
+use, so the new one waits for the next start. Either way the mod works after a restart.
 
 ## Routing a function
 

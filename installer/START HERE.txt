@@ -1,4 +1,4 @@
-VISCERA CLEANUP DETAIL - QoL MOD WITH THE MOD LOADER  1.4.0 BETA
+VISCERA CLEANUP DETAIL - QoL MOD WITH THE MOD LOADER  1.4.1 BETA
 ================================================================
 
 The QoL mod plus a mod loader: install this once, and after that mods are folders you drag into the game.
@@ -25,9 +25,10 @@ Drag the mod's .zip into the Mods folder in the game's main folder, and start th
 
 The installer makes that folder. (It isn't UDKGame\Content\Mods: that one is the game's own.)
 
-The loader unzips it and restarts the game once. The .zip ends up in Mods\Unpacked zips. A newer version of a mod goes in
-the same way and replaces the old one. An unzipped folder works too; .rar and .7z files have to be unpacked by you.
-Options > QoL lists your mods at the top, with a switch for each. To remove a mod, delete its folder.
+The loader unzips it before the game starts. You can also drag the .zip onto the game's window while it's running (not in
+full screen), and restart when it suits you. The .zip ends up in Mods\Unpacked zips. A newer version of a mod goes in the
+same way and replaces the old one. An unzipped folder works too; .rar and .7z files have to be unpacked by you.
+Options > QoL lists your mods at the top, with a switch for each and a button that opens the folder. To remove a mod, delete its folder.
 Mods can run any code on your PC: only install ones you trust.
 
 

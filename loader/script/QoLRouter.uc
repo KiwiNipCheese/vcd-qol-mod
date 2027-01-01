@@ -22,6 +22,11 @@ dllimport final function int QoLModLog();
 dllimport final function int QoLModLint();
 dllimport final function int QoLKeep();
 
+// Mods dropped on the game's window, and the button for their folder.
+dllimport final function int QoLDropped();
+dllimport final function int QoLDropText( int Part );
+dllimport final function int QoLOpenMods();
+
 /** Sends calls to the game function Target to With instead ("Package.Class.Function"). With's calls to Target (super)
  * reach the original, or the mod routed before it. 1 = routed, 2 = routed but it never calls the original, 0 = refused
  * (Why says why). */
@@ -83,6 +88,27 @@ final function string ModText( int Mod, int Field )
 			C = C >>> 8;
 		}
 	}
+	return S;
+}
+
+/** What came of the dropped files, a line for each. Only once. */
+final function string DropText()
+{
+	local string S;
+	local int i, k, C;
+
+	for( i = 0; i < 400; i++ )
+	{
+		C = QoLDropText( i );
+		if( C == 0 )
+			break;
+		for( k = 0; k < 4 && C != 0; k++ )
+		{
+			S $= Chr( C & 255 );
+			C = C >>> 8;
+		}
+	}
+	QoLDropText( -1 );
 	return S;
 }
 

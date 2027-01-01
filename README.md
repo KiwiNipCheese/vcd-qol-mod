@@ -8,7 +8,7 @@ Out of the box the game still plays like the original. Anything that changes gam
 
 Get the zip from the [releases page](../../releases) or from [Nexus Mods](https://www.nexusmods.com/visceracleanupdetail/mods/6). Don't take the "Source code" files: they don't contain the finished mod.
 
-The mod loader is new in version 1.4.0, which is a **beta**. Earlier versions don't have it.
+The mod loader is part of version 1.4, which is a **beta**. Earlier versions don't have it.
 
 ## What it does
 
@@ -31,7 +31,7 @@ Your saves are backed up every time you install. `uninstall.bat` puts the origin
 
 ## Adding mods
 
-Drop a mod's `.zip` into `Viscera\Mods`, the `Mods` folder in the game's main folder, and start the game. It unzips the mod and restarts itself once. **Options > QoL** lists your mods, with a switch for each.
+Drop a mod's `.zip` into `Viscera\Mods`, the `Mods` folder in the game's main folder, and start the game. Or drag the `.zip` onto the game's window while it's running (windowed or borderless), and restart when it suits you. **Options > QoL** lists your mods, with a switch for each and a button that opens the folder.
 
 **Mods are code, and can do anything a program on your PC can. Only install ones you trust.**
 
@@ -58,7 +58,7 @@ Examples to copy from:
 
 Try [troubleshooting](docs/troubleshooting.md) first. If that doesn't help, [open an issue](../../issues/new) and say which version you have, which mods are installed, and whether you were hosting or joining.
 
-Version 1.4.0 hasn't been tested in co-op with mods installed yet.
+Version 1.4.1 hasn't been tested much in co-op with mods installed yet.
 
 ## Source code
 
